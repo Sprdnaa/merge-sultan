@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Merge Sultan — Food Empire</title>
+<style>
+:root{
+  --bg:#0d2b3e; --panel:#123a52; --panel2:#17506e; --ink:#f4f8fb; --muted:#a9c6d8;
+  --gold:#ffc233; --teal:#17b6a4; --teal2:#0f8f80; --danger:#ff6b6b; --cell:#1b4a66; --cell2:#21597a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:linear-gradient(160deg,#0a2233,#0d2b3e 55%,#123a52);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px}
+#app{max-width:1180px;margin:0 auto;padding:10px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(18px,3.4vw,28px);margin:4px 0;letter-spacing:.3px}
+h1 .sub{color:var(--gold)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid #2a6486;border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}
+.stat small{display:block;font-weight:600;color:var(--muted);font-size:10px;letter-spacing:.8px}
+.stat.coins{color:var(--gold)} .stat.stars{color:#ffe9a8}
+.iconbtn{background:var(--panel);color:var(--ink);border:1px solid #2a6486;padding:8px 12px;font-weight:700}
+#layout{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:900px){#layout{grid-template-columns:300px 1fr 300px;align-items:start}}
+.panel{background:var(--panel);border:1px solid #2a6486;border-radius:14px;padding:10px}
+.panel h2{margin:2px 0 8px;font-size:15px;letter-spacing:.4px;color:#d8ecf7}
+#orders{display:grid;gap:8px}
+.order{background:var(--panel2);border:1px solid #2f7194;border-radius:12px;padding:8px;display:flex;gap:8px;align-items:center}
+.order .face{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9a0,#e8a558);flex:0 0 auto;position:relative}
+.order .face:before,.order .face:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#333;top:14px}
+.order .face:before{left:11px}.order .face:after{right:11px}
+.order .face i{position:absolute;left:50%;bottom:8px;width:14px;height:7px;border:2px solid #333;border-top:none;border-left:none;border-right:none;border-radius:0 0 14px 14px;transform:translateX(-50%)}
+.order .info{flex:1;min-width:0}
+.order .want{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .reward{color:var(--gold);font-weight:700;font-size:13px}
+.timerbar{height:6px;background:#0a2233;border-radius:3px;margin-top:4px;overflow:hidden}
+.timerbar i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.timerbar i.low{background:var(--danger)}
+.serve{background:var(--teal);color:#fff;font-weight:800;padding:9px 12px}
+.serve:disabled{background:#3a5a6e;color:#9db8c7;cursor:not-allowed}
+#boardwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(94vw,520px);aspect-ratio:1}
+.cell{background:linear-gradient(145deg,var(--cell),var(--cell2));border:2px solid #2a6486;border-radius:14px;position:relative;
+  display:flex;align-items:center;justify-content:center;min-height:0;user-select:none}
+.cell.locked{background:#0a2233;border-style:dashed;opacity:.75}
+.cell.locked:after{content:"LOCK";color:#5f859c;font-size:10px;font-weight:800;letter-spacing:1px}
+.cell.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,194,51,.35)}
+.cell.hintpair{border-color:var(--teal);box-shadow:0 0 0 3px rgba(23,182,164,.4)}
+.item{width:88%;height:88%;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pop .18s ease}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.item svg{width:52%;height:52%}
+.item .nm{font-size:clamp(8px,1.7vw,11px);font-weight:800;line-height:1;text-align:center;padding:0 2px}
+.item .tr{position:absolute;top:3px;right:5px;font-size:10px;font-weight:900;background:rgba(0,0,0,.35);border-radius:6px;padding:1px 5px}
+#controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:min(94vw,520px)}
+.bigbtn{background:linear-gradient(180deg,#ffd34d,#f5a623);color:#4a2c00;font-weight:900;font-size:16px;padding:13px 18px;flex:1;min-width:150px}
+.bigbtn:disabled{background:#3a5a6e;color:#9db8c7}
+.altbtn{background:var(--teal);color:#fff;font-weight:800;padding:13px 14px;flex:1;min-width:130px}
+#energybar{width:min(94vw,520px)}
+#energybar .track{height:12px;background:#0a2233;border-radius:6px;overflow:hidden;border:1px solid #2a6486}
+#energybar .fill{height:100%;background:linear-gradient(90deg,#17b6a4,#5ee0cf);transition:width .3s}
+#energybar .lbl{font-size:12px;color:var(--muted);margin-top:3px;text-align:center;font-weight:700}
+#msg{min-height:22px;text-align:center;font-weight:700;color:var(--gold);font-size:14px}
+.shopitem,.quest{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid #2f7194;border-radius:12px;padding:8px;margin-bottom:8px}
+.shopitem .info,.quest .info{flex:1;min-width:0}
+.shopitem .t,.quest .t{font-weight:800;font-size:13px}
+.shopitem .d,.quest .d{color:var(--muted);font-size:12px}
+.buy{background:var(--gold);color:#4a2c00;font-weight:900;padding:8px 10px;white-space:nowrap}
+.buy:disabled{background:#3a5a6e;color:#9db8c7}
+.claim{background:var(--teal);color:#fff;font-weight:800;padding:8px 10px}
+.claim:disabled{background:#3a5a6e;color:#9db8c7}
+.done{opacity:.55}
+#prestigeBtn{width:100%;background:linear-gradient(180deg,#ffe9a8,#ffc233);color:#4a2c00;font-weight:900;padding:11px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:12px 0 4px}
+#tutorial{position:fixed;inset:0;background:rgba(4,18,28,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#tutorial.show{display:flex}
+.tutcard{background:#123a52;border:2px solid var(--gold);border-radius:16px;max-width:440px;padding:18px}
+.tutcard h2{margin:0 0 8px;color:var(--gold)}
+.tutcard li{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0a2233;border:1px solid var(--gold);color:#fff;
+  padding:10px 16px;border-radius:12px;font-weight:800;display:none;z-index:60;max-width:92vw;text-align:center}
+#toast.show{display:block}
+.floatcoin{position:absolute;color:var(--gold);font-weight:900;animation:rise 1s ease forwards;pointer-events:none;z-index:5}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-42px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>MERGE <span class="sub">SULTAN</span> — Food Empire</h1>
+    <div class="stats">
+      <div class="stat coins"><small>COINS</small><span id="coins">0</span></div>
+      <div class="stat"><small>PER SECOND</small><span id="cps">0</span></div>
+      <div class="stat stars"><small>STARS</small><span id="stars">0</span></div>
+      <button class="iconbtn" id="muteBtn" aria-label="Toggle sound">Sound: On</button>
+      <button class="iconbtn" id="helpBtn" aria-label="Help">How to play</button>
+    </div>
+  </header>
+
+  <div id="layout">
+    <section class="panel" aria-label="Customer orders">
+      <h2>CUSTOMER ORDERS</h2>
+      <div id="orders"></div>
+      <p style="color:var(--muted);font-size:12px;margin:8px 0 0">Serve the exact dish a customer wants before the timer runs out. Bigger dishes pay much more.</p>
+    </section>
+
+    <section id="boardwrap" aria-label="Merge board">
+      <div id="msg" role="status"></div>
+      <div id="board"></div>
+      <div id="energybar">
+        <div class="track"><div class="fill" id="energyFill"></div></div>
+        <div class="lbl" id="energyLbl">Energy</div>
+      </div>
+      <div id="controls">
+        <button class="bigbtn" id="cookBtn">COOK (1 Energy)</button>
+        <button class="altbtn" id="adBtn">Watch ad: +Energy &amp; 2x coins</button>
+      </div>
+      <div class="panel" style="width:min(94vw,520px)">
+        <h2>EMPIRE GOAL</h2>
+        <div id="goal" style="font-weight:700;font-size:14px"></div>
+        <button id="prestigeBtn" style="margin-top:8px">Prestige</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel" aria-label="Upgrades">
+        <h2>UPGRADES</h2>
+        <div id="shop"></div>
+      </div>
+      <div class="panel" style="margin-top:10px" aria-label="Quests">
+        <h2>QUESTS &amp; ACHIEVEMENTS</h2>
+        <div id="quests"></div>
+      </div>
+    </section>
+  </div>
+  <footer>Merge two equal dishes to create the next tier. Your empire keeps earning while you are away. Progress saves automatically on this device.</footer>
+</div>
+
+<div id="tutorial" role="dialog" aria-modal="true">
+  <div class="tutcard">
+    <h2>Welcome to Merge Sultan!</h2>
+    <ul>
+      <li><b>COOK</b> to spawn a dish onto the board (uses 1 energy).</li>
+      <li>Tap a dish, then tap an <b>equal dish</b> to merge them into the next tier.</li>
+      <li>Customers order specific dishes — press <b>Serve</b> before their timer ends.</li>
+      <li>Dishes on the board earn coins every second. Bigger tiers earn far more.</li>
+      <li>Spend coins on upgrades, finish quests, then <b>Prestige</b> for permanent Stars.</li>
+    </ul>
+    <button class="bigbtn" id="tutClose" style="width:100%">Start cooking</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Merge Sultan — Food Empire (single-file HTML5 game)
+   Portal notes:
+   - No external assets, fonts, or ad networks. All art is inline SVG/CSS.
+   - CrazyGames SDK hooks are GUARDED: every SDK call is wrapped so the
+     game runs identically on itch.io / GameDistribution / local files.
+   - Rewarded ads: when the CrazyGames SDK is present we call the real
+     SDK. The 3-second "fake ad" fallback runs ONLY when no SDK exists
+     (local/dev testing) and is gated by DEV_MODE below. Portal builds
+     must ship with the SDK script included by the portal environment,
+     which makes DEV_MODE false automatically.
+   ============================================================ */
+const SDK = (typeof window!=="undefined" && window.CrazyGames && window.CrazyGames.SDK) ? window.CrazyGames.SDK : null;
+const DEV_MODE = !SDK; // dev fallback only; never true when portal SDK is loaded
+let sdkStarted=false;
+function sdkGameplayStart(){ if(SDK && !sdkStarted){ try{ SDK.game && SDK.game.gameplayStart && SDK.game.gameplayStart(); }catch(e){} sdkStarted=true; } }
+function sdkGameplayStop(){ if(SDK && sdkStarted){ try{ SDK.game && SDK.game.gameplayStop && SDK.game.gameplayStop(); }catch(e){} sdkStarted=false; } }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ sdkGameplayStop(); save(); } else { sdkGameplayStart(); } });
+
+/* ---------- data ---------- */
+const TIERS=[
+ {name:"Kopi Tubruk", short:"Coffee", c1:"#8a5a2b", c2:"#5d3a17", val:1,   icon:"cup"},
+ {name:"Es Teh Manis", short:"Iced Tea", c1:"#e8a13a", c2:"#b96f14", val:3,   icon:"glass"},
+ {name:"Gorengan", short:"Fritters", c1:"#f2c14e", c2:"#d18a1d", val:8,   icon:"fritter"},
+ {name:"Bakso Sapi", short:"Meatballs", c1:"#e2725b", c2:"#b0432c", val:20,  icon:"bowl"},
+ {name:"Nasi Goreng", short:"Fried Rice", c1:"#f08c3a", c2:"#c25e17", val:50,  icon:"plate"},
+ {name:"Sate Ayam", short:"Satay", c1:"#d96c33", c2:"#9e4517", val:130, icon:"skewer"},
+ {name:"Rendang", short:"Rendang", c1:"#a8522f", c2:"#6f3013", val:340, icon:"pot"},
+ {name:"Nasi Padang", short:"Padang Feast", c1:"#2ea36b", c2:"#176b41", val:900, icon:"tray"},
+ {name:"Seafood Platter", short:"Seafood", c1:"#3a9bd6", c2:"#1d6396", val:2400, icon:"platter"},
+ {name:"Royal Banquet", short:"Banquet", c1:"#8a5fd6", c2:"#5b379e", val:6500, icon:"banquet"},
+ {name:"Sultan Feast", short:"Sultan Feast", c1:"#e0a51e", c2:"#a8760a", val:18000, icon:"crown"},
+ {name:"Golden Empire", short:"Golden Empire", c1:"#ffd34d", c2:"#c9930a", val:50000, icon:"empire"}
+];
+const MAXT=TIERS.length;
+function iconSVG(kind){
+  const s='fill="rgba(255,255,255,.92)" stroke="rgba(0,0,0,.25)" stroke-width="2"';
+  const m={
+    cup:'<path '+s+' d="M14 22h30l-3 26H17z"/><path '+s+' d="M44 27h6a7 7 0 0 1 0 14h-7"/><rect x="12" y="17" width="34" height="5" rx="2" '+s+'/>',
+    glass:'<path '+s+' d="M18 14h26l-3 40H21z"/><rect x="30" y="6" width="4" height="20" rx="2" transform="rotate(14 32 16)" '+s+'/>',
+    fritter:'<circle cx="24" cy="34" r="12" '+s+'/><circle cx="42" cy="30" r="10" '+s+'/><circle cx="33" cy="44" r="9" '+s+'/>',
+    bowl:'<path '+s+' d="M8 28h48a24 16 0 0 1-48 0z"/><circle cx="24" cy="22" r="6" '+s+'/><circle cx="38" cy="20" r="6" '+s+'/><rect x="24" y="50" width="16" height="4" rx="2" '+s+'/>',
+    plate:'<ellipse cx="32" cy="36" rx="26" ry="12" '+s+'/><ellipse cx="32" cy="32" rx="17" ry="8" '+s+'/><circle cx="32" cy="27" r="5" '+s+'/>',
+    skewer:'<rect x="30" y="8" width="4" height="48" rx="2" '+s+'/><rect x="20" y="14" width="24" height="9" rx="4" '+s+'/><rect x="20" y="27" width="24" height="9" rx="4" '+s+'/><rect x="20" y="40" width="24" height="9" rx="4" '+s+'/>',
+    pot:'<path '+s+' d="M12 26h40l-3 28H15z"/><rect x="9" y="20" width="46" height="7" rx="3" '+s+'/><circle cx="32" cy="15" r="4" '+s+'/>',
+    tray:'<rect x="8" y="38" width="48" height="7" rx="3" '+s+'/><path '+s+' d="M14 38a18 14 0 0 1 36 0z"/><circle cx="32" cy="20" r="4" '+s+'/>',
+    platter:'<ellipse cx="32" cy="40" rx="27" ry="10" '+s+'/><path '+s+' d="M14 34q18-20 36 0q-18 8-36 0z"/><circle cx="47" cy="26" r="3" '+s+'/>',
+    banquet:'<rect x="8" y="44" width="48" height="6" rx="3" '+s+'/><rect x="14" y="30" width="12" height="14" rx="3" '+s+'/><rect x="30" y="24" width="12" height="20" rx="3" '+s+'/><circle cx="48" cy="34" r="7" '+s+'/>',
+    crown:'<path '+s+' d="M10 44l-3-22 14 9 11-16 11 16 14-9-3 22z"/><rect x="10" y="46" width="44" height="6" rx="3" '+s+'/>',
+    empire:'<path '+s+' d="M32 6l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z"/><rect x="12" y="48" width="40" height="6" rx="3" '+s+'/>'
+  };
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+(m[kind]||m.plate)+'</svg>';
+}
+
+/* ---------- state ---------- */
+const SAVE_KEY="mergeSultanSaveV1";
+const GRID=5, CELLS=GRID*GRID;
+let S=null;
+function freshState(){ return {
+  coins:0, stars:0, lifetime:0, energy:12, muted:false, seenTut:false,
+  board:Array(CELLS).fill(0), unlocked:16,
+  up:{regen:0, reward:0, energyCap:0, automerge:0, cookTier:0},
+  orders:[], stats:{merges:0, served:0, cooked:0, maxTier:0, prestiges:0},
+  questsClaimed:{}, lastSeen:Date.now(), boostUntil:0
+};}
+function save(){ try{ S.lastSeen=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ const raw=localStorage.getItem(SAVE_KEY); if(raw){ S=Object.assign(freshState(), JSON.parse(raw)); S.up=Object.assign(freshState().up,S.up||{}); S.stats=Object.assign(freshState().stats,S.stats||{}); return; } }catch(e){}
+  S=freshState();
+}
+/* seeded RNG for demo mode (deterministic preview captures) */
+let seed=1234567;
+function rnd(){ if(DEMO){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; } return Math.random(); }
+const DEMO = /[?&]demo=1/.test(location.search);
+
+/* ---------- derived values ---------- */
+const energyMax=()=>12 + S.up.energyCap*6;
+const regenMs=()=>Math.max(900, 4000 - S.up.regen*450);
+const starMult=()=>1 + S.stars*0.10;
+const rewardMult=()=>(1 + S.up.reward*0.25) * starMult() * (Date.now()<S.boostUntil?2:1);
+const tierVal=t=>TIERS[t-1].val;
+function boardCps(){ let v=0; for(const t of S.board){ if(t>0) v+=tierVal(t)*0.06; } return v*starMult()*(Date.now()<S.boostUntil?2:1); }
+function fmt(n){ n=Math.floor(n); if(n>=1e9) return (n/1e9).toFixed(2)+"B"; if(n>=1e6) return (n/1e6).toFixed(2)+"M"; if(n>=1e3) return (n/1e3).toFixed(1)+"K"; return ""+n; }
+function addCoins(n){ S.coins+=n; S.lifetime+=n; }
+
+/* ---------- audio (WebAudio, mutable) ---------- */
+let AC=null;
+function beep(freq,dur,type,vol){ if(S.muted) return; try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||"sine"; o.frequency.value=freq; g.gain.value=vol||0.08;
+  g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+(dur||0.12));
+  o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(dur||0.12));
+}catch(e){} }
+const sSpawn=()=>beep(520,.08,"triangle",.06), sMerge=()=>{beep(660,.1,"triangle",.09);setTimeout(()=>beep(880,.12,"triangle",.09),70);},
+      sCoin=()=>beep(1180,.09,"square",.05), sBad=()=>beep(180,.15,"sawtooth",.05), sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.14,"triangle",.09),i*90));};
+
+/* ---------- orders ---------- */
+function maxBoardTier(){ return Math.max(1,...S.board); }
+function newOrder(){
+  const cap=Math.min(MAXT, Math.max(2, maxBoardTier()+1));
+  const tier=1+Math.floor(rnd()*cap);
+  const base=tierVal(tier)*14;
+  return {tier, reward:Math.round(base*(0.9+rnd()*0.4)), left: 45000+Math.floor(rnd()*30000), total:0};
+}
+function ensureOrders(){ while(S.orders.length<3){ const o=newOrder(); o.total=o.left; S.orders.push(o); } }
+
+/* ---------- shop & quests ---------- */
+const SHOP=[
+ {id:"regen", t:"Faster Kitchen", d:"Energy refills faster", base:60, grow:1.7, max:8},
+ {id:"reward", t:"Generous Customers", d:"+25% order rewards per level", base:90, grow:1.8, max:10},
+ {id:"energyCap", t:"Bigger Pantry", d:"+6 max energy per level", base:70, grow:1.7, max:8},
+ {id:"cookTier", t:"Better Ingredients", d:"Cook sometimes spawns a higher dish", base:150, grow:2.0, max:5},
+ {id:"automerge", t:"Helpful Assistant", d:"Auto-merges a pair every few seconds", base:300, grow:2.2, max:3},
+ {id:"grid", t:"Expand Stall", d:"Unlock one more board cell", base:120, grow:1.6, max:9}
+];
+function shopCost(it){ const lvl = it.id==="grid" ? (S.unlocked-16) : S.up[it.id]; return Math.round(it.base*Math.pow(it.grow,lvl)); }
+function shopLvl(it){ return it.id==="grid" ? (S.unlocked-16) : S.up[it.id]; }
+const QUESTS=[
+ {id:"m10", t:"Merge 10 times", need:()=>S.stats.merges, goal:10, reward:100},
+ {id:"s10", t:"Serve 10 customers", need:()=>S.stats.served, goal:10, reward:150},
+ {id:"t5", t:"Create a Tier 5 dish", need:()=>S.stats.maxTier, goal:5, reward:300},
+ {id:"c5k", t:"Earn 5,000 lifetime coins", need:()=>Math.floor(S.lifetime), goal:5000, reward:500},
+ {id:"t8", t:"Create a Tier 8 dish", need:()=>S.stats.maxTier, goal:8, reward:2500},
+ {id:"s50", t:"Serve 50 customers", need:()=>S.stats.served, goal:50, reward:3000},
+ {id:"p1", t:"Prestige once", need:()=>S.stats.prestiges, goal:1, reward:5000},
+ {id:"t11", t:"Create a Tier 11 dish", need:()=>S.stats.maxTier, goal:11, reward:20000}
+];
+const GOALS=[
+ {t:"Reach Tier 5 (Nasi Goreng)", ok:()=>S.stats.maxTier>=5},
+ {t:"Serve 25 customers", ok:()=>S.stats.served>=25},
+ {t:"Reach Tier 8 (Nasi Padang)", ok:()=>S.stats.maxTier>=8},
+ {t:"Earn 100,000 lifetime coins", ok:()=>S.lifetime>=100000},
+ {t:"Reach Tier 10 (Royal Banquet)", ok:()=>S.stats.maxTier>=10},
+ {t:"Prestige and rebuild stronger", ok:()=>S.stats.prestiges>=1},
+ {t:"Create the Golden Empire (Tier 12)", ok:()=>S.stats.maxTier>=12}
+];
+
+/* ---------- DOM ---------- */
+const $=id=>document.getElementById(id);
+const boardEl=$("board"), ordersEl=$("orders"), shopEl=$("shop"), questsEl=$("quests");
+let sel=-1;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
+function setMsg(m){ $("msg").textContent=m||""; }
+function floatCoin(cellIdx,text){
+  const c=boardEl.children[cellIdx]; if(!c) return;
+  const s=document.createElement("span"); s.className="floatcoin"; s.textContent=text;
+  s.style.left="30%"; s.style.top="10%"; c.appendChild(s); setTimeout(()=>s.remove(),1000);
+}
+function renderBoard(){
+  boardEl.innerHTML="";
+  // highlight a mergeable pair as a gentle hint
+  let hintA=-1,hintB=-1;
+  outer: for(let i=0;i<CELLS;i++){ if(S.board[i]>0 && S.board[i]<MAXT){ for(let j=i+1;j<CELLS;j++){ if(S.board[j]===S.board[i]){ hintA=i; hintB=j; break outer; } } } }
+  for(let i=0;i<CELLS;i++){
+    const c=document.createElement("div"); c.className="cell"; c.dataset.i=i;
+    if(i>=S.unlocked){ c.classList.add("locked"); boardEl.appendChild(c); continue; }
+    if(i===sel) c.classList.add("sel");
+    if(i===hintA||i===hintB) c.classList.add("hintpair");
+    const t=S.board[i];
+    if(t>0){
+      const d=document.createElement("div"); d.className="item";
+      d.style.background="linear-gradient(150deg,"+TIERS[t-1].c1+","+TIERS[t-1].c2+")";
+      d.innerHTML=iconSVG(TIERS[t-1].icon)+'<span class="nm">'+TIERS[t-1].short+'</span><span class="tr">'+t+'</span>';
+      d.title=TIERS[t-1].name+" (Tier "+t+")";
+      c.appendChild(d);
+    }
+    c.addEventListener("click",()=>onCell(i));
+    boardEl.appendChild(c);
+  }
+}
+function renderOrders(){
+  ordersEl.innerHTML="";
+  S.orders.forEach((o,idx)=>{
+    const have=S.board.includes(o.tier);
+    const pct=Math.max(0,Math.min(100,o.left/o.total*100));
+    const d=document.createElement("div"); d.className="order";
+    d.innerHTML='<div class="face"><i></i></div><div class="info"><div class="want">'+TIERS[o.tier-1].name+' <span style="color:var(--muted)">(Tier '+o.tier+')</span></div>'+
+      '<div class="reward">Reward: '+fmt(o.reward*rewardMult())+' coins</div>'+
+      '<div class="timerbar"><i class="'+(pct<25?"low":"")+'" style="width:'+pct+'%"></i></div></div>';
+    const b=document.createElement("button"); b.className="serve"; b.textContent="Serve"; b.disabled=!have;
+    b.addEventListener("click",()=>serve(idx));
+    d.appendChild(b); ordersEl.appendChild(d);
+  });
+}
+function renderShop(){
+  shopEl.innerHTML="";
+  SHOP.forEach(it=>{
+    const lvl=shopLvl(it), maxed=lvl>=it.max, cost=shopCost(it);
+    const d=document.createElement("div"); d.className="shopitem";
+    d.innerHTML='<div class="info"><div class="t">'+it.t+' <span style="color:var(--muted)">Lv '+lvl+'/'+it.max+'</span></div><div class="d">'+it.d+'</div></div>';
+    const b=document.createElement("button"); b.className="buy";
+    b.textContent=maxed?"MAX":fmt(cost)+" coins"; b.disabled=maxed||S.coins<cost;
+    b.addEventListener("click",()=>buy(it));
+    d.appendChild(b); shopEl.appendChild(d);
+  });
+}
+function renderQuests(){
+  questsEl.innerHTML="";
+  QUESTS.forEach(q=>{
+    const cur=Math.min(q.need(),q.goal), claimed=!!S.questsClaimed[q.id], ready=!claimed&&q.need()>=q.goal;
+    const d=document.createElement("div"); d.className="quest"+(claimed?" done":"");
+    d.innerHTML='<div class="info"><div class="t">'+q.t+'</div><div class="d">'+fmt(cur)+' / '+fmt(q.goal)+' — reward '+fmt(q.reward)+' coins</div></div>';
+    const b=document.createElement("button"); b.className="claim"; b.textContent=claimed?"Done":"Claim"; b.disabled=!ready;
+    b.addEventListener("click",()=>{ S.questsClaimed[q.id]=true; addCoins(q.reward); sWin(); toast("Quest reward: +"+fmt(q.reward)+" coins"); renderAll(); save(); });
+    d.appendChild(b); questsEl.appendChild(d);
+  });
+}
+function renderGoal(){
+  const g=GOALS.find(x=>!x.ok());
+  $("goal").textContent=g?("Next milestone: "+g.t):"All milestones complete — you built the Golden Empire!";
+  const stars=prestigeStars();
+  $("prestigeBtn").textContent="Prestige for "+stars+" Star"+(stars===1?"":"s")+" (each Star: +10% earnings forever)";
+  $("prestigeBtn").disabled=stars<1;
+}
+function renderTop(){
+  $("coins").textContent=fmt(S.coins);
+  $("cps").textContent=fmt(boardCps());
+  $("stars").textContent=S.stars;
+  $("muteBtn").textContent="Sound: "+(S.muted?"Off":"On");
+  const em=energyMax();
+  $("energyFill").style.width=(S.energy/em*100)+"%";
+  $("energyLbl").textContent="Energy "+Math.floor(S.energy)+" / "+em+(Date.now()<S.boostUntil?" — 2x boost active!":"");
+  $("cookBtn").disabled=S.energy<1||!S.board.slice(0,S.unlocked).includes(0);
+  $("cookBtn").textContent=S.board.slice(0,S.unlocked).includes(0)?"COOK (1 Energy)":"Board full — merge!";
+}
+function renderAll(){ renderTop(); renderBoard(); renderOrders(); renderShop(); renderQuests(); renderGoal(); }
+
+/* ---------- actions ---------- */
+function emptyCells(){ const a=[]; for(let i=0;i<S.unlocked;i++) if(S.board[i]===0) a.push(i); return a; }
+function cook(){
+  sdkGameplayStart();
+  const e=emptyCells(); if(!e.length){ setMsg("Board is full — merge two equal dishes!"); sBad(); return; }
+  if(S.energy<1){ setMsg("Out of energy — wait a moment or watch an ad."); sBad(); return; }
+  S.energy-=1; S.stats.cooked++;
+  let t=1; const r=rnd();
+  if(r<0.06+S.up.cookTier*0.03) t=3; else if(r<0.30+S.up.cookTier*0.05) t=2;
+  t=Math.min(t,MAXT);
+  const idx=e[Math.floor(rnd()*e.length)];
+  S.board[idx]=t; S.stats.maxTier=Math.max(S.stats.maxTier,t);
+  sSpawn(); setMsg(""); renderAll(); save();
+}
+function onCell(i){
+  sdkGameplayStart();
+  if(i>=S.unlocked) return;
+  const t=S.board[i];
+  if(sel===-1){ if(t>0){ sel=i; renderBoard(); } return; }
+  if(sel===i){ sel=-1; renderBoard(); return; }
+  const st=S.board[sel];
+  if(t===0){ S.board[i]=st; S.board[sel]=0; sel=-1; sSpawn(); }
+  else if(t===st && t<MAXT){ doMerge(sel,i); sel=-1; }
+  else if(t===st && t>=MAXT){ setMsg("Max tier reached! Serve it to a customer."); sBad(); sel=i; }
+  else { sel=i; }
+  renderAll(); save();
+}
+function doMerge(a,b){
+  const t=S.board[a];
+  S.board[b]=t+1; S.board[a]=0; S.stats.merges++;
+  S.stats.maxTier=Math.max(S.stats.maxTier,t+1);
+  const bonus=Math.round(tierVal(t+1)*0.8*rewardMult());
+  addCoins(bonus); sMerge(); floatCoin(b,"+"+fmt(bonus));
+  setMsg("Merged into "+TIERS[t].name+"!");
+}
+function serve(idx){
+  sdkGameplayStart();
+  const o=S.orders[idx]; if(!o) return;
+  const pos=S.board.indexOf(o.tier);
+  if(pos===-1){ setMsg("You need a "+TIERS[o.tier-1].name+" first."); sBad(); return; }
+  S.board[pos]=0; if(sel===pos) sel=-1;
+  const pay=Math.round(o.reward*rewardMult());
+  addCoins(pay); S.stats.served++; sCoin(); floatCoin(pos,"+"+fmt(pay));
+  setMsg("Served! +"+fmt(pay)+" coins");
+  S.orders.splice(idx,1); ensureOrders();
+  renderAll(); save();
+}
+function buy(it){
+  const cost=shopCost(it); if(S.coins<cost||shopLvl(it)>=it.max) return;
+  S.coins-=cost;
+  if(it.id==="grid") S.unlocked=Math.min(CELLS,S.unlocked+1); else S.up[it.id]++;
+  sWin(); toast(it.t+" upgraded!"); renderAll(); save();
+}
+function prestigeStars(){ return Math.floor(Math.sqrt(S.lifetime/4000)); }
+function prestige(){
+  const st=prestigeStars(); if(st<1) return;
+  if(!confirm("Prestige now? Coins, board and upgrades reset, but you gain "+st+" permanent Star(s) (+10% earnings each).")) return;
+  const keep={stars:S.stars+st, muted:S.muted, seenTut:true, questsClaimed:S.questsClaimed,
+    stats:Object.assign({},S.stats,{prestiges:S.stats.prestiges+1})};
+  const life=S.lifetime;
+  S=freshState(); Object.assign(S,keep); S.lifetime=life;
+  S.board[0]=1; S.board[1]=1; ensureOrders();
+  sWin(); toast("Prestiged! +"+st+" Stars"); renderAll(); save();
+}
+/* Rewarded ad: real SDK when present; DEV_MODE fake timer only without SDK. */
+function rewardedAd(onReward){
+  if(SDK && SDK.ad && SDK.ad.requestAd){
+    try{
+      SDK.ad.requestAd("rewarded",{
+        adStarted:()=>{ sdkGameplayStop(); },
+        adFinished:()=>{ sdkGameplayStart(); onReward(); },
+        adError:()=>{ sdkGameplayStart(); toast("Ad unavailable right now."); }
+      }); return;
+    }catch(e){}
+  }
+  if(DEV_MODE){ // local/dev fallback — portal builds load the SDK, so this never runs there
+    const b=$("adBtn"); b.disabled=true; let n=3; b.textContent="Ad (dev) "+n+"s…";
+    const iv=setInterval(()=>{ n--; if(n<=0){ clearInterval(iv); b.disabled=false; b.textContent="Watch ad: +Energy & 2x coins"; onReward(); } else b.textContent="Ad (dev) "+n+"s…"; },1000);
+    return;
+  }
+  toast("Ads are unavailable in this version.");
+}
+function adReward(){
+  S.energy=energyMax(); S.boostUntil=Date.now()+60000;
+  sWin(); toast("Energy refilled + 2x coins for 60s!"); renderAll(); save();
+}
+
+/* ---------- loops ---------- */
+let lastTick=Date.now(), regenAcc=0, autoAcc=0;
+function tick(){
+  const now=Date.now(), dt=now-lastTick; lastTick=now;
+  // passive income
+  addCoins(boardCps()*dt/1000);
+  // energy regen
+  regenAcc+=dt;
+  const em=energyMax();
+  while(regenAcc>=regenMs()){ regenAcc-=regenMs(); if(S.energy<em) S.energy=Math.min(em,S.energy+1); }
+  // order timers
+  let changed=false;
+  for(let i=S.orders.length-1;i>=0;i--){ S.orders[i].left-=dt; if(S.orders[i].left<=0){ S.orders.splice(i,1); changed=true; } }
+  if(changed){ ensureOrders(); setMsg("A customer left — a new one arrived."); }
+  // auto-merge helper
+  if(S.up.automerge>0){
+    autoAcc+=dt;
+    const every=Math.max(2500, 9000-S.up.automerge*2000);
+    if(autoAcc>=every){ autoAcc=0;
+      outer2: for(let i=0;i<S.unlocked;i++){ if(S.board[i]>0&&S.board[i]<MAXT){ for(let j=i+1;j<S.unlocked;j++){ if(S.board[j]===S.board[i]){ doMerge(i,j); break outer2; } } } }
+    }
+  }
+  renderTop(); renderOrders(); renderGoal();
+  // shop/quest buttons depend on coins; refresh at lower frequency via renderAll in interval below
+}
+function offlineEarnings(){
+  const away=Date.now()-(S.lastSeen||Date.now());
+  if(away<60000) return;
+  const capped=Math.min(away, 8*3600*1000);
+  const gain=Math.floor(boardCps()*capped/1000*0.5);
+  if(gain>0){ addCoins(gain); setTimeout(()=>toast("Welcome back! Your stall earned "+fmt(gain)+" coins while you were away."),600); }
+}
+
+/* ---------- demo mode for preview captures ---------- */
+function demoStep(){
+  const e=emptyCells();
+  // merge first pair if any
+  for(let i=0;i<S.unlocked;i++){ if(S.board[i]>0&&S.board[i]<MAXT){ for(let j=i+1;j<S.unlocked;j++){ if(S.board[j]===S.board[i]){ doMerge(i,j); renderAll(); return; } } } }
+  // serve if possible
+  for(let k=0;k<S.orders.length;k++){ if(S.board.includes(S.orders[k].tier)){ serve(k); return; } }
+  if(e.length&&S.energy>=1){ cook(); return; }
+  S.energy=energyMax(); cook();
+}
+function initDemo(){
+  S=freshState(); S.seenTut=true; S.coins=420; S.energy=12;
+  S.board[0]=1;S.board[1]=1;S.board[2]=2;S.board[5]=2;S.board[6]=3;S.board[7]=3;S.board[10]=4;S.board[11]=1;S.board[12]=5;S.board[15]=2;
+  S.stats.maxTier=5; ensureOrders(); renderAll();
+  setInterval(demoStep,900);
+}
+
+/* ---------- init ---------- */
+function init(){
+  load();
+  if(DEMO){ initDemo(); }
+  else{
+    if(!S.board.some(t=>t>0)){ S.board[0]=1; S.board[1]=1; S.board[2]=2; }
+    ensureOrders(); offlineEarnings(); renderAll();
+    if(!S.seenTut) $("tutorial").classList.add("show");
+  }
+  $("cookBtn").addEventListener("click",cook);
+  $("adBtn").addEventListener("click",()=>rewardedAd(adReward));
+  $("prestigeBtn").addEventListener("click",prestige);
+  $("muteBtn").addEventListener("click",()=>{ S.muted=!S.muted; renderTop(); save(); });
+  $("helpBtn").addEventListener("click",()=>$("tutorial").classList.add("show"));
+  $("tutClose").addEventListener("click",()=>{ S.seenTut=true; $("tutorial").classList.remove("show"); sdkGameplayStart(); save(); });
+  setInterval(tick,250);
+  setInterval(()=>{ renderShop(); renderQuests(); save(); },3000);
+  window.addEventListener("beforeunload",save);
+  sdkGameplayStart();
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
