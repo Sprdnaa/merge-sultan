@@ -4,11 +4,15 @@ A cozy merge-2 + idle tycoon game that runs entirely in the browser.
 Merge dishes, serve hungry customers, and grow a tiny Indonesian food
 stall into a golden empire.
 
-![Cover](assets/cover.png)
+![Cover](assets/cover.svg)
 
 ## Play
 
-Open `index.html` in any modern browser — the whole game is a single
+**Play online:** https://sprdnaa.github.io/merge-sultan/
+(GitHub Pages — if the link is not live yet, the owner can enable it in
+repo Settings → Pages → Branch `main` → Save.)
+
+Or open `index.html` in any modern browser — the whole game is a single
 self-contained HTML file with no external assets and no build step.
 
 ## How to play
@@ -30,7 +34,7 @@ self-contained HTML file with no external assets and no build step.
 - WebAudio sound effects, no audio files needed
 - Responsive layout for desktop and mobile browsers
 
-![Screenshot](assets/screenshot.png)
+![Gameplay board](assets/screenshot.svg)
 
 ## Tech
 
